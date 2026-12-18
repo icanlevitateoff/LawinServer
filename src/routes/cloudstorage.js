@@ -57,6 +57,11 @@ express.get("/fortnite/api/cloudstorage/system/:file", async (req, res) => {
     if (fs.existsSync(file)) {
         let ParsedFile = fs.readFileSync(file);
 
+        // Point XMPP at the port it really listens on (Config/config.ini [XMPP] port)
+        if (req.params.file === "DefaultEngine.ini" && functions.GetXmppPort() !== 80) {
+            ParsedFile = ParsedFile.toString().replace(/^([ \t]*ServerPort[ \t]*=[ \t]*)80(?=\r?$)/gm, `$1${functions.GetXmppPort()}`);
+        }
+
         // Fixes kicks ingame on higher versions
         if (req.params.file === "DefaultEngine.ini" && memory.season >= 23) {
             ParsedFile += "\n[ConsoleVariables]\nnet.AllowEncryption=0\n";

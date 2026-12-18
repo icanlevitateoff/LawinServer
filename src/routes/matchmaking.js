@@ -17,7 +17,7 @@ express.get("/fortnite/api/game/v2/matchmakingservice/ticket/player/*", async (r
     currentbuildUniqueId = req.query.bucketId.split(":")[0];
 
     res.json({
-        "serviceUrl": "ws://127.0.0.1",
+        "serviceUrl": `ws://127.0.0.1:${functions.GetXmppPort()}`,
         "ticketType": "mms-player",
         "payload": "69=",
         "signature": "420="

@@ -1,0 +1,16 @@
+# FishMP changes
+
+This fork tracks [Lawin0129/LawinServer](https://github.com/Lawin0129/LawinServer) and is the
+backend the FISH launcher embeds. Changes on top of upstream:
+
+- Matchmaking sends its states without artificial delays (from Project Reboot's copy).
+- The XMPP and matchmaker port comes from `Config/config.ini` (`[XMPP] port`, 80 by default);
+  the matchmaker's `serviceUrl` and the `ServerPort` served in `DefaultEngine.ini` follow it.
+  Ports below 1024 need root on most Linux systems.
+- One log line per request (`[HTTP] METHOD url -> status`); `LAWIN_REQUEST_LOG=0` turns it off.
+- `public/` is served relative to the server, not the working directory.
+- `scripts/build-windows.sh` builds `dist/lawinserver-windows-x64.zip`: `lawinserver.exe` is
+  Node.js with a tiny single-executable entry (`scripts/sea-main.js`) that runs `index.js` from
+  the folder it sits in, so the files stay editable. CI builds it on every push and publishes it
+  to the `rolling` release from `main`:
+  https://github.com/icanlevitateoff/LawinServer/releases/latest/download/lawinserver-windows-x64.zip
