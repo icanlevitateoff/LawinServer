@@ -5,7 +5,15 @@ const path = require("path");
 
 express.use(Express.json({ limit: "5mb" }));
 express.use(Express.urlencoded({ limit: "5mb", extended: true }));
-express.use(Express.static('public'));
+express.use(Express.static(path.join(__dirname, "public")));
+
+// One line per request, for the launcher's logs
+if (process.env.LAWIN_REQUEST_LOG !== "0") {
+    express.use((req, res, next) => {
+        res.on("finish", () => console.log(`[HTTP] ${req.method} ${req.originalUrl} -> ${res.statusCode}`));
+        next();
+    });
+}
 
 fs.readdirSync(path.join(__dirname, "src", "routes")).forEach((fileName) => {
     if (fileName.endsWith(".js")) {

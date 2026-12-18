@@ -1,6 +1,17 @@
 const XMLBuilder = require("xmlbuilder");
 const uuid = require("uuid");
 
+// The XMPP and matchmaker port, from Config/config.ini [XMPP] port (80 by default)
+function GetXmppPort() {
+    try {
+        const config = require("ini").parse(require("fs").readFileSync(require("path").join(__dirname, "..", "..", "Config", "config.ini")).toString());
+        const port = Number(config.XMPP && config.XMPP.port);
+        if (Number.isInteger(port) && port > 0 && port < 65536) return port;
+    } catch {}
+
+    return 80;
+}
+
 async function sleep(ms) {
     await new Promise((resolve, reject) => {
         setTimeout(resolve, ms);
@@ -436,6 +447,7 @@ function DecodeBase64(str) {
 
 module.exports = {
     sleep,
+    GetXmppPort,
     GetVersionInfo,
     getItemShop,
     getTheater,

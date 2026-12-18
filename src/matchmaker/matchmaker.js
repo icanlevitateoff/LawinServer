@@ -2,18 +2,15 @@ const functions = require("../utils/functions");
 
 module.exports = async (ws) => {
   // create hashes
+  // No artificial delays: Project Reboot's game server is ready before the client queues
   const ticketId = functions.MakeID().replace(/-/gi, "");
   const matchId = functions.MakeID().replace(/-/gi, "");
   const sessionId = functions.MakeID().replace(/-/gi, "");
 
   Connecting();
-  await functions.sleep(800);
   Waiting();
-  await functions.sleep(1000);
   Queued();
-  await functions.sleep(4000);
   SessionAssignment();
-  await functions.sleep(2000);
   Join();
 
   function Connecting() {

@@ -17,7 +17,7 @@ express.get("/fortnite/api/game/v2/matchmakingservice/ticket/player/*", async (r
     currentbuildUniqueId = req.query.bucketId.split(":")[0];
 
     res.json({
-        "serviceUrl": "ws://127.0.0.1",
+        "serviceUrl": `ws://127.0.0.1:${functions.GetXmppPort()}`,
         "ticketType": "mms-player",
         "payload": "69=",
         "signature": "420="
@@ -58,7 +58,7 @@ express.get("/fortnite/api/matchmaking/session/:session_id", async (req, res) =>
           "PLAYLISTNAME_s": "Playlist_DefaultSolo",
           "SESSIONKEY_s": functions.MakeID().replace(/-/ig, "").toUpperCase(),
           "TENANT_s": "Fortnite",
-          "BEACONPORT_i": 15009
+          "BEACONPORT_i": Number(config.GameServer.port)
         },
         "publicPlayers": [],
         "privatePlayers": [],
