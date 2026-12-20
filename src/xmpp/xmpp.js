@@ -5,7 +5,7 @@ const XMLParser = require("xml-parser");
 const functions = require("./../utils/functions");
 const matchmaker = require("./../matchmaker/matchmaker");
 
-const port = 80;
+const port = require("./../utils/functions").GetXmppPort();
 
 const wss = new WebSocket({ port: port }, () => console.log("XMPP and Matchmaker started listening on port", port));
 wss.on("error", (err) => {
