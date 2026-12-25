@@ -9,6 +9,8 @@ backend the FISH launcher embeds. Changes on top of upstream:
   Ports below 1024 need root on most Linux systems.
 - One log line per request (`[HTTP] METHOD url -> status`); `LAWIN_REQUEST_LOG=0` turns it off.
 - `public/` is served relative to the server, not the working directory.
+- Car radio: the launcher puts the player's own songs in `radio/` as stations (`src/utils/radio.js`). They replace the
+  Party Royale station, which has no stream, and only go to the computer the server runs on.
 - `scripts/build-windows.sh` builds `dist/lawinserver-windows-x64.zip`: `lawinserver.exe` is
   Node.js with a tiny single-executable entry (`scripts/sea-main.js`) that runs `index.js` from
   the folder it sits in, so the files stay editable. CI builds it on every push and publishes it

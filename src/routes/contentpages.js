@@ -1,6 +1,7 @@
 const Express = require("express");
 const express = Express.Router();
 const functions = require("./../utils/functions");
+const radio = require("./../utils/radio");
 
 express.get("/content/api/pages/fortnite-game/spark-tracks", async (req, res) => {
     const sparkTracks = require("./../../responses/Athena/sparkTracks.json");
@@ -13,7 +14,7 @@ express.get("/content/api/pages/fortnite-game/radio-stations", async (req, res) 
         "_title": "Radio Stations",
         "radioStationList": {
             "_type": "RadioStationList",
-            "stations": [
+            "stations": radio.getStationItems(req) || [
                 {
                     "resourceID": "QWGQAynCdixzoLIdJl",
                     "stationImage": "https://fortnite-public-service-prod11.ol.epicgames.com/images/lawinpfp.png",

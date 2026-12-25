@@ -1,5 +1,6 @@
 const XMLBuilder = require("xmlbuilder");
 const uuid = require("uuid");
+const radio = require("./radio");
 
 // The XMPP and matchmaker port, from Config/config.ini [XMPP] port (80 by default)
 function GetXmppPort() {
@@ -260,6 +261,9 @@ function getContentPages(req) {
     const memory = GetVersionInfo(req);
 
     const contentpages = JSON.parse(JSON.stringify(require("./../../responses/contentpages.json")));
+
+    const stations = radio.getStationItems(req);
+    if (stations) contentpages.radioStations.radioStationList.stations = stations;
 
     chooseTranslationsInJSON(contentpages, req)
 
