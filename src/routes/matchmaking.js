@@ -1,10 +1,7 @@
 const Express = require("express");
 const express = Express.Router();
-const fs = require("fs");
-const path = require("path");
-const iniparser = require("ini");
-const config = iniparser.parse(fs.readFileSync(path.join(__dirname, "..", "..", "Config", "config.ini")).toString());
 const functions = require("./../utils/functions");
+const gameserver = require("./../matchmaker/gameserver");
 
 let currentbuildUniqueId;
 
@@ -34,13 +31,15 @@ express.get("/fortnite/api/game/v2/matchmaking/account/:accountId/session/:sessi
 })
 
 express.get("/fortnite/api/matchmaking/session/:session_id", async (req, res) => {
+    const server = gameserver.GetGameServer();
+
     res.json({
         "id": req.params.session_id,
         "ownerId": functions.MakeID().replace(/-/ig, "").toUpperCase(),
         "ownerName": "[DS]fortnite-liveeugcec1c2e30ubrcore0a-z8hj-1968",
         "serverName": "[DS]fortnite-liveeugcec1c2e30ubrcore0a-z8hj-1968",
-        "serverAddress": config.GameServer.ip,
-        "serverPort": Number(config.GameServer.port),
+        "serverAddress": server.ip,
+        "serverPort": server.port,
         "maxPublicPlayers": 220,
         "openPublicPlayers": 175,
         "maxPrivatePlayers": 0,
@@ -58,7 +57,7 @@ express.get("/fortnite/api/matchmaking/session/:session_id", async (req, res) =>
           "PLAYLISTNAME_s": "Playlist_DefaultSolo",
           "SESSIONKEY_s": functions.MakeID().replace(/-/ig, "").toUpperCase(),
           "TENANT_s": "Fortnite",
-          "BEACONPORT_i": Number(config.GameServer.port)
+          "BEACONPORT_i": server.port
         },
         "publicPlayers": [],
         "privatePlayers": [],

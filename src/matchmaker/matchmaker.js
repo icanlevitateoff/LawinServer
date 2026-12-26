@@ -1,8 +1,8 @@
 const functions = require("../utils/functions");
+const gameserver = require("./gameserver");
 
 module.exports = async (ws) => {
   // create hashes
-  // No artificial delays: Project Reboot's game server is ready before the client queues
   const ticketId = functions.MakeID().replace(/-/gi, "");
   const matchId = functions.MakeID().replace(/-/gi, "");
   const sessionId = functions.MakeID().replace(/-/gi, "");
@@ -10,8 +10,31 @@ module.exports = async (ws) => {
   Connecting();
   Waiting();
   Queued();
+
+  // Players stay queued until the game server takes them. Cancelling closes the connection
+  let lastUpdate = Date.now();
+  while (!(await CanJoin())) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    if (ws.readyState !== ws.OPEN) return;
+
+    if (Date.now() - lastUpdate >= 10000) {
+      lastUpdate = Date.now();
+      Queued();
+    }
+  }
+  if (ws.readyState !== ws.OPEN) return;
+
   SessionAssignment();
   Join();
+
+  async function CanJoin() {
+    try {
+      return await gameserver.IsJoinable();
+    } catch (err) {
+      console.log(`Could not check the game server: ${err.message}`);
+      return true;
+    }
+  }
 
   function Connecting() {
     ws.send(

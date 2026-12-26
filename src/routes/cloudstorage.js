@@ -49,8 +49,7 @@ function ReadCloudFile(file, memory) {
     return ParsedFile;
 }
 
-// 26.30 only applied the last of several [ConsoleVariables] sections, so all of them become one at the end.
-// The launcher may have added a section of its own
+// Puts all [ConsoleVariables] in one section at the end. The launcher may have added a section of its own
 function SetConsoleVariables(content, added) {
     var rest = [], variables = [], inside = false;
 

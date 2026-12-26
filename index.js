@@ -10,6 +10,8 @@ express.use(Express.static(path.join(__dirname, "public")));
 // One line per request, for the launcher's logs
 if (process.env.LAWIN_REQUEST_LOG !== "0") {
     express.use((req, res, next) => {
+        // The game server reports its state every few seconds
+        if (req.path.startsWith("/fishmp/")) return next();
         res.on("finish", () => console.log(`[HTTP] ${req.method} ${req.originalUrl} -> ${res.statusCode}`));
         next();
     });
