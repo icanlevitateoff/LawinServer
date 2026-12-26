@@ -3,6 +3,7 @@
 
 const dgram = require("dgram");
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const iniparser = require("ini");
 
@@ -27,28 +28,38 @@ function SetReport(state, port) {
     return true;
 }
 
-// Whether a program on this computer has the UDP port open
-function IsListening(port) {
+// Hosting can be limited to one of this computer's addresses, and players are then sent there instead of 127.0.0.1
+function IsThisComputer(ip) {
+    return Loopback.includes(ip) || Object.values(os.networkInterfaces()).flat().some((network) => network.address == ip);
+}
+
+function IsPortTaken(address, port) {
     return new Promise((resolve) => {
-        const socket = dgram.createSocket("udp4");
+        const socket = dgram.createSocket(address.includes(":") ? "udp6" : "udp4");
         socket.once("error", (err) => {
             socket.close();
             resolve(err.code == "EADDRINUSE" || err.code == "EACCES");
         });
-        socket.bind({ port, address: "0.0.0.0", exclusive: true }, () => socket.close(() => resolve(false)));
+        socket.bind({ port, address, exclusive: true }, () => socket.close(() => resolve(false)));
     });
+}
+
+// Whether a program on this computer has the UDP port open. Windows only notices one that uses the same address,
+// so try all addresses together and then the server's own
+async function IsListening(ip, port) {
+    return await IsPortTaken("0.0.0.0", port) || await IsPortTaken(ip == "localhost" ? "127.0.0.1" : ip, port);
 }
 
 async function IsJoinable() {
     const server = GetGameServer();
 
     // Nobody tells us about a server on another computer
-    if (!Loopback.includes(server.ip)) return true;
+    if (!IsThisComputer(server.ip)) return true;
 
     if (report && report.port == server.port && Date.now() - report.time < ReportLifetime && report.state != "open") return false;
 
     // One that doesn't report is joinable once it listens. One that did can be gone since, when the launcher restarts it
-    return IsListening(server.port);
+    return IsListening(server.ip, server.port);
 }
 
 module.exports = {
