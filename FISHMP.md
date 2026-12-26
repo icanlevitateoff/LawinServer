@@ -9,6 +9,8 @@ backend the FISH launcher embeds. Changes on top of upstream:
   Ports below 1024 need root on most Linux systems.
 - Season 26 and later get `FortMatchmakingV2.EnableContentBeacon=0`, so Play doesn't wait for a content
   beacon, which our game server doesn't have.
+- All `[ConsoleVariables]` go to season 23 and later in one section, since 26.30 only applied the last one, and
+  the CloudStorage file list gives the hash and size of what is really sent.
 - One log line per request (`[HTTP] METHOD url -> status`); `LAWIN_REQUEST_LOG=0` turns it off.
 - `public/` is served relative to the server, not the working directory.
 - Car radio: the launcher puts the player's own songs in `radio/` as stations (`src/utils/radio.js`). They replace the

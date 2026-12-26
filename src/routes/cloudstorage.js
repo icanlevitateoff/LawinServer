@@ -17,6 +17,56 @@ express.use((req, res, next) => {
     else return next();
 })
 
+// The contents of a CloudStorage file for this version of the game. The file list uses it too: its hash
+// and length have to match what the game downloads
+function ReadCloudFile(file, memory) {
+    const name = path.basename(file);
+    var ParsedFile = fs.readFileSync(file, "utf-8");
+
+    if (name === "DefaultEngine.ini") {
+        // Point XMPP at the port it really listens on (Config/config.ini [XMPP] port)
+        if (functions.GetXmppPort() !== 80) {
+            ParsedFile = ParsedFile.replace(/^([ \t]*ServerPort[ \t]*=[ \t]*)80(?=\r?$)/gm, `$1${functions.GetXmppPort()}`);
+        }
+
+        var ConsoleVariables = [];
+
+        // Fixes kicks ingame on higher versions
+        if (memory.season >= 23) ConsoleVariables.push("net.AllowEncryption=0");
+
+        // The content beacon asks the game server for permission before joining. Our game server has none,
+        // so the client cancels matchmaking with FailedToConnectToContentBeacon
+        if (memory.season >= 26) ConsoleVariables.push("FortMatchmakingV2.EnableContentBeacon=0");
+
+        if (ConsoleVariables.length > 0) ParsedFile = SetConsoleVariables(ParsedFile, ConsoleVariables);
+    }
+
+    // This hotfix on versions > 19.30 would cause player to be unable to go back to BR from STW
+    if (name === "DefaultRuntimeOptions.ini" && 17.50 <= memory.build && memory.build <= 19.30) {
+        ParsedFile += "\nbLoadDirectlyIntoLobby=false\n";
+    }
+
+    return ParsedFile;
+}
+
+// 26.30 only applied the last of several [ConsoleVariables] sections, so all of them become one at the end.
+// The launcher may have added a section of its own
+function SetConsoleVariables(content, added) {
+    var rest = [], variables = [], inside = false;
+
+    content.split(/\r?\n/).forEach(line => {
+        if (line.trim().startsWith("[")) inside = line.trim().toLowerCase() === "[consolevariables]";
+
+        if (!inside) rest.push(line);
+        else if (line.trim() && !line.trim().startsWith("[")) variables.push(line.trim());
+    });
+
+    const NameOf = (line) => line.split("=")[0].trim().toLowerCase();
+    variables = variables.filter(line => !added.some(variable => NameOf(variable) === NameOf(line)));
+
+    return `${rest.join("\n").trimEnd()}\n\n[ConsoleVariables]\n${variables.concat(added).join("\n")}\n`;
+}
+
 express.get("/fortnite/api/cloudstorage/system", async (req, res) => {
     const memory = functions.GetVersionInfo(req);
 
@@ -29,7 +79,7 @@ express.get("/fortnite/api/cloudstorage/system", async (req, res) => {
 
     fs.readdirSync(dir).forEach(name => {
         if (name.toLowerCase().endsWith(".ini")) {
-            const ParsedFile = fs.readFileSync(path.join(dir, name), 'utf-8');
+            const ParsedFile = ReadCloudFile(path.join(dir, name), memory);
             const ParsedStats = fs.statSync(path.join(dir, name));
 
             CloudFiles.push({
@@ -37,7 +87,7 @@ express.get("/fortnite/api/cloudstorage/system", async (req, res) => {
                 "filename": name,
                 "hash": crypto.createHash('sha1').update(ParsedFile).digest('hex'),
                 "hash256": crypto.createHash('sha256').update(ParsedFile).digest('hex'),
-                "length": ParsedFile.length,
+                "length": Buffer.byteLength(ParsedFile),
                 "contentType": "application/octet-stream",
                 "uploaded": ParsedStats.mtime,
                 "storageType": "S3",
@@ -55,30 +105,7 @@ express.get("/fortnite/api/cloudstorage/system/:file", async (req, res) => {
     const file = path.join(__dirname, "..", "..", "CloudStorage", req.params.file);
 
     if (fs.existsSync(file)) {
-        let ParsedFile = fs.readFileSync(file);
-
-        // Point XMPP at the port it really listens on (Config/config.ini [XMPP] port)
-        if (req.params.file === "DefaultEngine.ini" && functions.GetXmppPort() !== 80) {
-            ParsedFile = ParsedFile.toString().replace(/^([ \t]*ServerPort[ \t]*=[ \t]*)80(?=\r?$)/gm, `$1${functions.GetXmppPort()}`);
-        }
-
-        // Fixes kicks ingame on higher versions
-        if (req.params.file === "DefaultEngine.ini" && memory.season >= 23) {
-            ParsedFile += "\n[ConsoleVariables]\nnet.AllowEncryption=0\n";
-        }
-
-        // The content beacon asks the game server for permission before joining. Our game server has none,
-        // so the client cancels matchmaking with FailedToConnectToContentBeacon
-        if (req.params.file === "DefaultEngine.ini" && memory.season >= 26) {
-            ParsedFile += "\n[ConsoleVariables]\nFortMatchmakingV2.EnableContentBeacon=0\n";
-        }
-
-        // This hotfix on versions > 19.30 would cause player to be unable to go back to BR from STW
-        if (req.params.file === "DefaultRuntimeOptions.ini" && 17.50 <= memory.build && memory.build <= 19.30) {
-            ParsedFile += "\nbLoadDirectlyIntoLobby=false\n";
-        }
-
-        return res.status(200).send(ParsedFile).end();
+        return res.status(200).send(ReadCloudFile(file, memory)).end();
     } else {
         res.status(200);
         res.end();
