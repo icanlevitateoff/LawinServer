@@ -67,6 +67,12 @@ express.get("/fortnite/api/cloudstorage/system/:file", async (req, res) => {
             ParsedFile += "\n[ConsoleVariables]\nnet.AllowEncryption=0\n";
         }
 
+        // The content beacon asks the game server for permission before joining. Our game server has none,
+        // so the client cancels matchmaking with FailedToConnectToContentBeacon
+        if (req.params.file === "DefaultEngine.ini" && memory.season >= 26) {
+            ParsedFile += "\n[ConsoleVariables]\nFortMatchmakingV2.EnableContentBeacon=0\n";
+        }
+
         // This hotfix on versions > 19.30 would cause player to be unable to go back to BR from STW
         if (req.params.file === "DefaultRuntimeOptions.ini" && 17.50 <= memory.build && memory.build <= 19.30) {
             ParsedFile += "\nbLoadDirectlyIntoLobby=false\n";
