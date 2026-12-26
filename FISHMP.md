@@ -19,7 +19,9 @@ backend the FISH launcher embeds. Changes on top of upstream:
 - Car radio: the launcher puts the player's own songs in `radio/` as stations (`src/utils/radio.js`). They replace the
   Party Royale station, which has no stream, and only go to the computer the server runs on.
 - `scripts/build-windows.sh` builds `dist/lawinserver-windows-x64.zip`: `lawinserver.exe` is
-  Node.js with a tiny single-executable entry (`scripts/sea-main.js`) that runs `index.js` from
+  Node.js 26 LTS (supported until April 2029) with a tiny single-executable entry (`scripts/sea-main.js`) that runs `index.js` from
   the folder it sits in, so the files stay editable. CI builds it on every push and publishes it
   to the `rolling` release from `main`:
   https://github.com/icanlevitateoff/LawinServer/releases/latest/download/lawinserver-windows-x64.zip
+- The texts and pictures players see say Project FISH (login message, news, shop, tournament, quest pages), in the same
+  languages as before.
