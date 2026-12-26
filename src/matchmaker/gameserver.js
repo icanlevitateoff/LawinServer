@@ -45,9 +45,9 @@ async function IsJoinable() {
     // Nobody tells us about a server on another computer
     if (!Loopback.includes(server.ip)) return true;
 
-    if (report && report.port == server.port && Date.now() - report.time < ReportLifetime) return report.state == "open";
+    if (report && report.port == server.port && Date.now() - report.time < ReportLifetime && report.state != "open") return false;
 
-    // An older game server that doesn't report: joinable once it listens
+    // One that doesn't report is joinable once it listens. One that did can be gone since, when the launcher restarts it
     return IsListening(server.port);
 }
 
