@@ -17,6 +17,8 @@ if (process.env.LAWIN_REQUEST_LOG !== "0") {
     });
 }
 
+require("./src/utils/renamelocker")();
+
 fs.readdirSync(path.join(__dirname, "src", "routes")).forEach((fileName) => {
     if (fileName.endsWith(".js")) {
         express.use(require(`./src/routes/${fileName}`));
