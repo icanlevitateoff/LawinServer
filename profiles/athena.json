@@ -99,7 +99,7 @@
         "use_count": 0,
         "banner_icon_template": "StandardBanner1",
         "banner_color_template": "DefaultColor1",
-        "locker_name": "LawinServer",
+        "locker_name": "Project FISH",
         "item_seen": false,
         "favorite": false
       },
@@ -109,7 +109,7 @@
       "templateId": "CosmeticLoadout:LoadoutSchema_Character",
       "attributes": {
         "slots": [],
-        "display_name": "LawinServer"
+        "display_name": "Project FISH"
       },
       "quantity": 1
     },
@@ -117,7 +117,7 @@
       "templateId": "CosmeticLoadout:LoadoutSchema_Emotes",
       "attributes": {
         "slots": [],
-        "display_name": "LawinServer"
+        "display_name": "Project FISH"
       },
       "quantity": 1
     },
@@ -138,7 +138,7 @@
             "equipped_item": "AthenaMusicPack:musicpack_119_ch1_defaultmusic"
           }
         ],
-        "display_name": "LawinServer"
+        "display_name": "Project FISH"
       },
       "quantity": 1
     },
@@ -146,7 +146,7 @@
       "templateId": "CosmeticLoadout:LoadoutSchema_Wraps",
       "attributes": {
         "slots": [],
-        "display_name": "LawinServer"
+        "display_name": "Project FISH"
       },
       "quantity": 1
     },
@@ -154,7 +154,7 @@
       "templateId": "CosmeticLoadout:LoadoutSchema_Vehicle",
       "attributes": {
         "slots": [],
-        "display_name": "LawinServer"
+        "display_name": "Project FISH"
       },
       "quantity": 1
     },

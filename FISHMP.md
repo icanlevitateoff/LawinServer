@@ -23,3 +23,5 @@ backend the FISH launcher embeds. Changes on top of upstream:
   the folder it sits in, so the files stay editable. CI builds it on every push and publishes it
   to the `rolling` release from `main`:
   https://github.com/icanlevitateoff/LawinServer/releases/latest/download/lawinserver-windows-x64.zip
+- The texts and pictures players see say Project FISH (login message, news, shop, tournament, quest pages), in the same
+  languages as before.

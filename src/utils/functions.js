@@ -231,7 +231,7 @@ function getTheater(req) {
 function chooseTranslationsInJSON(obj, req, targetLanguage = "") {
     if (!targetLanguage) {
         if (req.headers["accept-language"]) {
-            if (req.headers["accept-language"].includes("-") && req.headers["accept-language"] != "es-419" && req.headers["accept-language"] != "pt-BR") {
+            if (req.headers["accept-language"].includes("-") && !["es-419", "pt-BR", "zh-CN", "zh-Hant"].includes(req.headers["accept-language"])) {
                 targetLanguage = req.headers["accept-language"].split("-")[0];
             } else {
                 targetLanguage = req.headers["accept-language"];
@@ -271,8 +271,8 @@ function getContentPages(req) {
     try {
         if (memory.build < 5.30) {
             news.forEach(mode => {
-                contentpages[mode].news.messages[0].image = "https://fortnite-public-service-prod11.ol.epicgames.com/images/discord-s.png";
-                contentpages[mode].news.messages[1].image = "https://fortnite-public-service-prod11.ol.epicgames.com/images/lawin-s.png";
+                contentpages[mode].news.messages[0].image = "https://fortnite-public-service-prod11.ol.epicgames.com/images/fish-s.png";
+                contentpages[mode].news.messages[1].image = "https://fortnite-public-service-prod11.ol.epicgames.com/images/square_poster-s.png";
             })
         }
     } catch (err) {}
