@@ -36,7 +36,13 @@ function ReadCloudFile(file, memory) {
 
         // The content beacon asks the game server for permission before joining. Our game server has none,
         // so the client cancels matchmaking with FailedToConnectToContentBeacon
-        if (memory.season >= 22) ConsoleVariables.push("FortMatchmakingV2.EnableContentBeacon=0");
+        if (memory.season >= 22) {
+            ConsoleVariables.push("FortMatchmakingV2.EnableContentBeacon=0");
+
+            // The match opens it again on its own. Our game server takes that for a second login and kicks the first one ("Duplicate player")
+            ConsoleVariables.push("Athena.EnableGameStateContentBeacon=0");
+            ConsoleVariables.push("Athena.ConnectContentBeaconWhenDownloadedContentPresent=0");
+        }
 
         if (ConsoleVariables.length > 0) ParsedFile = SetConsoleVariables(ParsedFile, ConsoleVariables);
     }
@@ -44,6 +50,12 @@ function ReadCloudFile(file, memory) {
     // This hotfix on versions > 19.30 would cause player to be unable to go back to BR from STW
     if (name === "DefaultRuntimeOptions.ini" && 17.50 <= memory.build && memory.build <= 19.30) {
         ParsedFile += "\nbLoadDirectlyIntoLobby=false\n";
+    }
+
+    // Before travelling, seasons 22 and 23 ask the game server through a party beacon if it's ready. Ours has none,
+    // so Play ended in a "Matchmaking error" (FailedToAcquireServerInitializationState)
+    if (name === "DefaultRuntimeOptions.ini" && 22 <= memory.season && memory.season < 24) {
+        ParsedFile += "\nbWaitForServerToBeInitializedBeforeTravelingFeatureEnabled=false\n";
     }
 
     return ParsedFile;
