@@ -36,7 +36,7 @@ function ReadCloudFile(file, memory) {
 
         // The content beacon asks the game server for permission before joining. Our game server has none,
         // so the client cancels matchmaking with FailedToConnectToContentBeacon
-        if (memory.season >= 22) {
+        if (memory.season >= 21) {
             ConsoleVariables.push("FortMatchmakingV2.EnableContentBeacon=0");
 
             // The match opens it again on its own. Our game server takes that for a second login and kicks the first one ("Duplicate player")
@@ -52,9 +52,9 @@ function ReadCloudFile(file, memory) {
         ParsedFile += "\nbLoadDirectlyIntoLobby=false\n";
     }
 
-    // Before travelling, seasons 22 and 23 ask the game server through a party beacon if it's ready. Ours has none,
+    // Before travelling, seasons 21 to 23 ask the game server through a party beacon if it's ready. Ours has none,
     // so Play ended in a "Matchmaking error" (FailedToAcquireServerInitializationState)
-    if (name === "DefaultRuntimeOptions.ini" && 22 <= memory.season && memory.season < 24) {
+    if (name === "DefaultRuntimeOptions.ini" && 21 <= memory.season && memory.season < 24) {
         ParsedFile += "\nbWaitForServerToBeInitializedBeforeTravelingFeatureEnabled=false\n";
     }
 
