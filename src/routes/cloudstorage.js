@@ -36,7 +36,7 @@ function ReadCloudFile(file, memory) {
 
         // The content beacon asks the game server for permission before joining. Our game server has none,
         // so the client cancels matchmaking with FailedToConnectToContentBeacon
-        if (memory.season >= 26) ConsoleVariables.push("FortMatchmakingV2.EnableContentBeacon=0");
+        if (memory.season >= 22) ConsoleVariables.push("FortMatchmakingV2.EnableContentBeacon=0");
 
         if (ConsoleVariables.length > 0) ParsedFile = SetConsoleVariables(ParsedFile, ConsoleVariables);
     }
